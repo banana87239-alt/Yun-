@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>暖爪之家 WarmPaws｜讓愛與毛小孩相遇</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC & Fredoka -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FFF9F2',
+            creamDark: '#FDEEE0',
+            warmOrange: '#F97316',
+            softOrange: '#FDBA74',
+            coral: '#FB7185',
+            coralLight: '#FFE4E6',
+            sage: '#6B9080',
+            sageLight: '#E8F1EC',
+            cocoa: '#4A3B32',
+            cocoaLight: '#7A685D'
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Fredoka"', 'sans-serif'],
+            display: ['"Fredoka"', '"Noto Sans TC"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 基礎捲動與背景設定 */
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #FFF9F2;
+      color: #4A3B32;
+      overflow-x: hidden;
+    }
+
+    /* 背景漂浮爪印動畫（嚴格禁止阻擋點擊） */
+    @keyframes floatPaw {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+        opacity: 0.12;
+      }
+      50% {
+        transform: translateY(-20px) rotate(12deg);
+        opacity: 0.22;
+      }
+    }
+    .floating-paw {
+      animation: floatPaw 7s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* 卡片浮現動畫 */
+    @keyframes cardFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-card-in {
+      animation: cardFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 頁面視圖切換動畫 */
+    @keyframes pageEnter {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .page-view-enter {
+      animation: pageEnter 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 毛小孩卡片懸停效果 */
+    .pet-card {
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;
+    }
+    .pet-card:hover {
+      transform: translateY(-6px) scale(1.01);
+      box-shadow: 0 18px 32px -10px rgba(249, 115, 22, 0.22);
+    }
+
+    /* Modal 動畫 */
+    @keyframes modalBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes modalZoomIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9) translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .modal-backdrop-show {
+      animation: modalBackdropIn 0.22s ease-out forwards;
+    }
+    .modal-content-show {
+      animation: modalZoomIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* 脈動愛心 */
+    @keyframes heartPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.14); }
+    }
+    .animate-heart-pulse {
+      animation: heartPulse 1.8s ease-in-out infinite;
+    }
+
+    /* 志工卡片微傾斜 */
+    .tilt-card {
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;
+    }
+    .tilt-card:hover {
+      transform: translateY(-6px) rotate(-1deg);
+      box-shadow: 0 18px 28px -12px rgba(107, 144, 128, 0.28);
+    }
+
+    /* FAQ 手風琴展開效果 */
+    .faq-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.3s ease;
+    }
+    .faq-item.open .faq-content {
+      grid-template-rows: 1fr;
+    }
+    .faq-inner {
+      overflow: hidden;
+    }
+    .faq-item.open .faq-icon {
+      transform: rotate(180deg);
+    }
+
+    /* 捲軸美化 */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FFF9F2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #FDBA74;
+      border-radius: 999px;
+      border: 2px solid #FFF9F2;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #F97316;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-orange-200 selection:text-cocoa min-h-screen flex flex-col relative">
+
+  <!-- 頂部捲動進度條 (pointer-events-none 避免擋住點擊) -->
+  <div id="scroll-progress" class="fixed top-0 left-0 h-1 w-0 z-50 pointer-events-none" style="background: linear-gradient(90deg, #F97316, #FB7185, #6B9080);"></div>
+
+  <!-- 背景漂浮爪印裝飾層 (嚴格設定 pointer-events-none 與 z-0) -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
+    <svg class="floating-paw absolute top-24 left-[5%] w-12 h-12 text-warmOrange" style="animation-delay: 0s;" viewBox="0 0 64 64" fill="currentColor">
+      <circle cx="18" cy="22" r="6"/><circle cx="32" cy="14" r="6"/><circle cx="46" cy="22" r="6"/><circle cx="12" cy="36" r="5"/>
+      <path d="M32 28c-9 0-17 7-17 15 0 6 5 10 10 10 3 0 5-1.5 7-1.5s4 1.5 7 1.5c5 0 10-4 10-10 0-8-8-15-17-15z"/>
+    </svg>
+    <svg class="floating-paw absolute top-72 right-[6%] w-16 h-16 text-coral" style="animation-delay: 1.5s;" viewBox="0 0 64 64" fill="currentColor">
+      <circle cx="18" cy="22" r="6"/><circle cx="32" cy="14" r="6"/><circle cx="46" cy="22" r="6"/><circle cx="52" cy="36" r="5"/>
+      <path d="M32 28c-9 0-17 7-17 15 0 6 5 10 10 10 3 0 5-1.5 7-1.5s4 1.5 7 1.5c5 0 10-4 10-10 0-8-8-15-17-15z"/>
+    </svg>
+    <svg class="floating-paw absolute bottom-40 left-[10%] w-14 h-14 text-sage" style="animation-delay: 3s;" viewBox="0 0 64 64" fill="currentColor">
+      <circle cx="18" cy="22" r="6"/><circle cx="32" cy="14" r="6"/><circle cx="46" cy="22" r="6"/>
+      <path d="M32 28c-9 0-17 7-17 15 0 6 5 10 10 10 3 0 5-1.5 7-1.5s4 1.5 7 1.5c5 0 10-4 10-10 0-8-8-15-17-15z"/>
+    </svg>
+    <svg class="floating-paw absolute top-[55%] right-[12%] w-10 h-10 text-warmOrange" style="animation-delay: 4.2s;" viewBox="0 0 64 64" fill="currentColor">
+      <circle cx="18" cy="22" r="6"/><circle cx="32" cy="14" r="6"/><circle cx="46" cy="22" r="6"/>
+      <path d="M32 28c-9 0-17 7-17 15 0 6 5 10 10 10 3 0 5-1.5 7-1.5s4 1.5 7 1.5c5 0 10-4 10-10 0-8-8-15-17-15z"/>
+    </svg>
+  </div>
+
+  <!-- 頂部導覽列 (明確設定 sticky top-0 z-40) -->
+  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-orange-100/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row items-center justify-between py-3 sm:py-0 sm:h-20 gap-3 sm:gap-0">
+        <!-- 品牌 Logo -->
+        <button type="button" data-nav="home" class="relative z-10 flex items-center gap-3 group cursor-pointer text-left">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-warmOrange to-coral flex items-center justify-center shadow-md shadow-orange-200 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
+            <svg class="w-7 h-7 text-white" viewBox="0 0 64 64" fill="currentColor">
+              <circle cx="18" cy="22" r="5.5"/><circle cx="32" cy="14" r="5.5"/><circle cx="46" cy="22" r="5.5"/>
+              <path d="M32 28c-9 0-16.5 6.5-16.5 14 0 5.5 4.5 9.5 9.5 9.5 3 0 5-1.5 7-1.5s4 1.5 7 1.5c5 0 9.5-4 9.5-9.5 0-7.5-7.5-14-16.5-14z"/>
+            </svg>
+          </div>
+          <div>
+            <span class="font-display font-bold text-xl sm:text-2xl tracking-tight text-cocoa group-hover:text-warmOrange transition-colors">暖爪之家 <span class="text-warmOrange text-base font-semibold">WarmPaws</span></span>
+            <p class="text-[11px] text-cocoaLight -mt-0.5 hidden sm:block">用溫柔陪伴，遇見你的一生摯友</p>
+          </div>
+        </button>
+
+        <!-- 右上角導覽按鈕 -->
+        <nav class="relative z-10 flex items-center gap-2 sm:gap-3" aria-label="主導覽選單">
+          <button type="button" data-nav="home" class="nav-btn px-4 py-2 rounded-full text-sm sm:text-base font-bold transition-all duration-300 flex items-center gap-1.5 cursor-pointer active:scale-95">
+            <span>🏠</span> 首頁
+          </button>
+          <button type="button" data-nav="volunteer" class="nav-btn px-4 py-2 rounded-full text-sm sm:text-base font-bold transition-all duration-300 flex items-center gap-1.5 cursor-pointer active:scale-95">
+            <span>🤝</span> 志工招募
+          </button>
+          <button type="button" data-nav="process" class="nav-btn px-4 py-2 rounded-full text-sm sm:text-base font-bold transition-all duration-300 flex items-center gap-1.5 cursor-pointer active:scale-95">
+            <span>📋</span> 認養流程
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要內容容器 (明確設定 relative z-10) -->
+  <main class="flex-1 relative z-10">
+
+    <!-- ==================== 首頁視圖 (home) ==================== -->
+    <section id="view-home" class="route-view">
+      <!-- Hero 主視覺區 -->
+      <div class="relative overflow-hidden bg-gradient-to-b from-creamDark/80 via-cream to-cream pt-10 pb-14 sm:pt-14 sm:pb-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div class="lg:col-span-7 text-center lg:text-left">
+              <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white shadow-sm border border-orange-100 text-warmOrange font-bold text-xs sm:text-sm mb-5 animate-card-in">
+                <span class="animate-heart-pulse">🧡</span>
+                <span>台中西屯・溫馨浪浪中途與認養平台</span>
+              </div>
+              <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-cocoa leading-tight tracking-tight mb-5">
+                給每一雙期待的眼神，<br />
+                一個<span class="text-transparent bg-clip-text bg-gradient-to-r from-warmOrange via-coral to-warmOrange">溫暖的家</span>
+              </h1>
+              <p class="text-base sm:text-lg text-cocoaLight max-w-2xl mx-auto lg:mx-0 mb-8 leading-relaxed">
+                在暖爪之家，我們共有 <strong>15 隻親人汪汪</strong> 與 <strong>15 隻療癒喵喵</strong> 正在等待專屬的家人。透過真實名字與個性介紹，找到與你靈魂契合的毛小孩吧！
+              </p>
+
+              <!-- 快捷按鈕 -->
+              <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 mb-9">
+                <button type="button" data-action="scroll-pets" class="relative z-10 cursor-pointer px-7 py-3.5 rounded-full bg-gradient-to-r from-warmOrange to-coral text-white font-bold text-base shadow-lg shadow-orange-200 hover:shadow-xl hover:-translate-y-1 active:scale-95 transition-all duration-300 flex items-center gap-2">
+                  <span>🐾</span> 看看毛小孩
+                </button>
+                <button type="button" data-nav="process" class="relative z-10 cursor-pointer px-7 py-3.5 rounded-full bg-white text-sage border-2 border-sage/30 font-bold text-base hover:bg-sageLight hover:border-sage hover:-translate-y-1 active:scale-95 transition-all duration-300 flex items-center gap-2">
+                  <span>✨</span> 了解認養流程
+                </button>
+              </div>
+
+              <!-- 統計數據列 -->
+              <div class="grid grid-cols-3 gap-3 sm:gap-5 max-w-lg mx-auto lg:mx-0">
+                <div class="bg-white/90 rounded-2xl p-3 sm:p-4 shadow-sm border border-orange-100 text-center">
+                  <div class="font-display font-bold text-2xl sm:text-3xl text-warmOrange">15</div>
+                  <div class="text-xs sm:text-sm font-medium text-cocoaLight mt-0.5">待家汪汪</div>
+                </div>
+                <div class="bg-white/90 rounded-2xl p-3 sm:p-4 shadow-sm border border-rose-100 text-center">
+                  <div class="font-display font-bold text-2xl sm:text-3xl text-coral">15</div>
+                  <div class="text-xs sm:text-sm font-medium text-cocoaLight mt-0.5">待家喵喵</div>
+                </div>
+                <div class="bg-white/90 rounded-2xl p-3 sm:p-4 shadow-sm border border-emerald-100 text-center">
+                  <div class="font-display font-bold text-2xl sm:text-3xl text-sage">100%</div>
+                  <div class="text-xs sm:text-sm font-medium text-cocoaLight mt-0.5">愛心健檢</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hero 右側拼貼視覺 -->
+            <div class="lg:col-span-5 relative flex justify-center">
+              <div class="relative w-full max-w-md">
+                <div class="absolute -inset-4 bg-gradient-to-tr from-softOrange/40 via-coralLight/60 to-sageLight/70 rounded-[2.5rem] blur-xl -z-10 pointer-events-none"></div>
+                <div class="grid grid-cols-2 gap-4">
+                  <div class="space-y-4 pt-6">
+                    <div class="rounded-3xl overflow-hidden shadow-lg border-4 border-white rotate-[-2deg] hover:rotate-0 transition-transform duration-300">
+                      <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=500&q=80" alt="開心微笑的小狗" class="w-full h-44 sm:h-52 object-cover" onerror="this.src='https://placehold.co/400x400/FDBA74/4A3B32?text=Happy+Dog'" />
+                    </div>
+                    <div class="bg-white rounded-2xl p-3 shadow-md border border-orange-100 flex items-center gap-2.5">
+                      <span class="text-2xl">🐶</span>
+                      <div class="text-xs font-bold text-cocoa">每隻皆完成基礎健檢與疫苗</div>
+                    </div>
+                  </div>
+                  <div class="space-y-4">
+                    <div class="bg-white rounded-2xl p-3 shadow-md border border-rose-100 flex items-center gap-2.5">
+                      <span class="text-2xl">🐱</span>
+                      <div class="text-xs font-bold text-cocoa">歡迎預約到中心互動陪伴</div>
+                    </div>
+                    <div class="rounded-3xl overflow-hidden shadow-lg border-4 border-white rotate-[2deg] hover:rotate-0 transition-transform duration-300">
+                      <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=500&q=80" alt="溫柔可愛的貓咪" class="w-full h-44 sm:h-52 object-cover" onerror="this.src='https://placehold.co/400x400/FFE4E6/4A3B32?text=Cute+Cat'" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 毛小孩篩選與展示區 -->
+      <div id="pets-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16 relative z-10">
+        <!-- 資料同步狀態提示 -->
+        <div class="flex justify-center mb-6">
+          <div id="data-source-badge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-orange-200 text-xs sm:text-sm font-medium text-cocoaLight shadow-sm">
+            <span>🐾</span>
+            <span>已載入 30 隻毛小孩，背景同步 Google Sheets 名稱中...</span>
+          </div>
+        </div>
+
+        <!-- 篩選按鈕 + 搜尋輸入框 -->
+        <div class="relative z-10 bg-white rounded-3xl p-4 sm:p-5 shadow-md shadow-orange-100/60 border border-orange-100 mb-10 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="篩選動物種類">
+            <button type="button" data-filter="all" class="filter-btn cursor-pointer px-5 py-2.5 rounded-2xl font-bold text-sm sm:text-base transition-all duration-300 flex items-center gap-2 active:scale-95">
+              <span>✨ 全部</span>
+              <span class="px-2 py-0.5 rounded-full text-xs bg-white/25" id="count-all">30</span>
+            </button>
+            <button type="button" data-filter="dog" class="filter-btn cursor-pointer px-5 py-2.5 rounded-2xl font-bold text-sm sm:text-base transition-all duration-300 flex items-center gap-2 active:scale-95">
+              <span>🐶 狗</span>
+              <span class="px-2 py-0.5 rounded-full text-xs bg-orange-200/70 text-cocoa" id="count-dog">15</span>
+            </button>
+            <button type="button" data-filter="cat" class="filter-btn cursor-pointer px-5 py-2.5 rounded-2xl font-bold text-sm sm:text-base transition-all duration-300 flex items-center gap-2 active:scale-95">
+              <span>🐱 貓</span>
+              <span class="px-2 py-0.5 rounded-full text-xs bg-rose-200/70 text-cocoa" id="count-cat">15</span>
+            </button>
+          </div>
+
+          <div class="relative w-full md:w-80 lg:w-96">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-cocoaLight pointer-events-none">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+              </svg>
+            </span>
+            <input
+              type="text"
+              id="search-input"
+              placeholder="搜尋毛小孩名稱或品種..."
+              class="relative z-10 w-full pl-11 pr-10 py-2.5 rounded-2xl bg-cream border-2 border-orange-100 text-cocoa placeholder-cocoaLight/70 focus:outline-none focus:border-warmOrange focus:bg-white transition-all text-sm sm:text-base"
+            />
+            <button
+              type="button"
+              id="clear-search-btn"
+              data-action="clear-search"
+              class="hidden absolute right-3 top-1/2 -translate-y-1/2 z-20 w-6 h-6 rounded-full bg-orange-200/80 text-cocoa hover:bg-warmOrange hover:text-white flex items-center justify-center text-xs font-bold transition-colors cursor-pointer"
+              title="清除搜尋"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <!-- 毛小孩卡片牆容器 -->
+        <div id="pets-container" class="space-y-14">
+          <!-- 狗狗區 (15隻) -->
+          <div id="dogs-section">
+            <div class="flex items-center justify-between mb-6 pb-3 border-b-2 border-orange-200/70">
+              <div class="flex items-center gap-3">
+                <span class="w-11 h-11 rounded-2xl bg-orange-100 flex items-center justify-center text-2xl shadow-sm">🐶</span>
+                <div>
+                  <h2 class="text-2xl sm:text-3xl font-black text-cocoa">狗狗區</h2>
+                  <p class="text-xs sm:text-sm text-cocoaLight">熱情忠誠的汪汪們，正搖著尾巴等你回家</p>
+                </div>
+              </div>
+              <span id="dogs-showing-count" class="px-3.5 py-1 rounded-full bg-orange-100 text-warmOrange font-bold text-sm">15 隻</span>
+            </div>
+            <div id="dogs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7"></div>
+          </div>
+
+          <!-- 貓咪區 (15隻) -->
+          <div id="cats-section">
+            <div class="flex items-center justify-between mb-6 pb-3 border-b-2 border-rose-200/70">
+              <div class="flex items-center gap-3">
+                <span class="w-11 h-11 rounded-2xl bg-coralLight flex items-center justify-center text-2xl shadow-sm">🐱</span>
+                <div>
+                  <h2 class="text-2xl sm:text-3xl font-black text-cocoa">貓咪區</h2>
+                  <p class="text-xs sm:text-sm text-cocoaLight">溫柔呼嚕的喵喵們，等待能懂牠撒嬌的你</p>
+                </div>
+              </div>
+              <span id="cats-showing-count" class="px-3.5 py-1 rounded-full bg-coralLight text-coral font-bold text-sm">15 隻</span>
+            </div>
+            <div id="cats-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7"></div>
+          </div>
+        </div>
+
+        <!-- 搜尋無結果空狀態 -->
+        <div id="empty-state" class="hidden text-center py-16 px-4 bg-white rounded-3xl border-2 border-dashed border-orange-200">
+          <div class="text-6xl mb-4 animate-bounce">🔍🐾</div>
+          <h3 class="text-xl sm:text-2xl font-bold text-cocoa mb-2">找不到符合條件的毛小孩</h3>
+          <p class="text-cocoaLight mb-6">試著換個關鍵字（例如：米克斯、柯基、橘貓）或重設篩選條件吧！</p>
+          <button type="button" data-action="reset-filters" class="cursor-pointer px-6 py-2.5 rounded-full bg-warmOrange text-white font-bold hover:bg-orange-600 transition-colors shadow-md active:scale-95">
+            顯示全部毛小孩
+          </button>
+        </div>
+      </div>
+
+      <!-- 認養前準備互動式檢核清單 -->
+      <div class="relative z-10 bg-gradient-to-br from-sageLight/80 via-cream to-orange-50/70 py-16 border-t border-emerald-100">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center mb-10">
+            <span class="inline-block px-4 py-1 rounded-full bg-white text-sage font-bold text-xs sm:text-sm shadow-sm border border-emerald-100 mb-3">
+              🏡 給毛小孩一個安穩的未來
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-black text-cocoa mb-3">認養前準備檢查清單</h2>
+            <p class="text-cocoaLight max-w-2xl mx-auto">
+              在迎接新家人之前，點選下方項目評估自己的居家環境與生活習慣吧！每一項準備都是愛與責任的開始。
+            </p>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg shadow-emerald-100/60 border border-emerald-100">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div class="font-bold text-cocoa text-lg">準備完成度評估</div>
+              <div class="flex items-center gap-2">
+                <span id="prep-progress-text" class="font-display font-bold text-2xl text-sage">0%</span>
+                <span id="prep-count-text" class="text-sm text-cocoaLight">(已完成 0 / 6 項)</span>
+              </div>
+            </div>
+            <div class="w-full h-4 bg-creamDark rounded-full overflow-hidden mb-3">
+              <div id="prep-progress-bar" class="h-full bg-gradient-to-r from-sage via-emerald-400 to-warmOrange rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div>
+            </div>
+            <p id="prep-feedback-msg" class="text-sm font-medium text-sage mb-7">
+              👇 試著勾選以下項目，看看您對迎接毛小孩的準備程度！
+            </p>
+
+            <div id="prep-checklist" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <label class="prep-item flex items-start gap-3.5 p-4 rounded-2xl border-2 border-creamDark bg-cream/50 hover:border-sage/50 hover:bg-sageLight/30 cursor-pointer transition-all">
+                <input type="checkbox" class="prep-checkbox mt-1 w-5 h-5 accent-sage rounded cursor-pointer" />
+                <div>
+                  <div class="font-bold text-cocoa">🛡️ 陽台與門窗防護網</div>
+                  <div class="text-xs sm:text-sm text-cocoaLight mt-0.5">確保高樓層窗戶及陽台已加裝安全防護網，避免毛小孩意外墜落或走失。</div>
+                </div>
+              </label>
+
+              <label class="prep-item flex items-start gap-3.5 p-4 rounded-2xl border-2 border-creamDark bg-cream/50 hover:border-sage/50 hover:bg-sageLight/30 cursor-pointer transition-all">
+                <input type="checkbox" class="prep-checkbox mt-1 w-5 h-5 accent-sage rounded cursor-pointer" />
+                <div>
+                  <div class="font-bold text-cocoa">👨‍👩‍👧 家人與室友共識</div>
+                  <div class="text-xs sm:text-sm text-cocoaLight mt-0.5">全體同住家人皆同意認養，並確認無人對寵物毛髮有嚴重過敏反應。</div>
+                </div>
+              </label>
+
+              <label class="prep-item flex items-start gap-3.5 p-4 rounded-2xl border-2 border-creamDark bg-cream/50 hover:border-sage/50 hover:bg-sageLight/30 cursor-pointer transition-all">
+                <input type="checkbox" class="prep-checkbox mt-1 w-5 h-5 accent-sage rounded cursor-pointer" />
+                <div>
+                  <div class="font-bold text-cocoa">💰 穩定的醫療與生活預算</div>
+                  <div class="text-xs sm:text-sm text-cocoaLight mt-0.5">預留每月飼料、貓砂、疫苗預防針以及突發醫療費用的緊急預備金。</div>
+                </div>
+              </label>
+
+              <label class="prep-item flex items-start gap-3.5 p-4 rounded-2xl border-2 border-creamDark bg-cream/50 hover:border-sage/50 hover:bg-sageLight/30 cursor-pointer transition-all">
+                <input type="checkbox" class="prep-checkbox mt-1 w-5 h-5 accent-sage rounded cursor-pointer" />
+                <div>
+                  <div class="font-bold text-cocoa">🛋️ 安全的活動與躲藏空間</div>
+                  <div class="text-xs sm:text-sm text-cocoaLight mt-0.5">收納電線、有毒植物與清潔劑，為毛小孩準備舒適的睡窩與放鬆角落。</div>
+                </div>
+              </label>
+
+              <label class="prep-item flex items-start gap-3.5 p-4 rounded-2xl border-2 border-creamDark bg-cream/50 hover:border-sage/50 hover:bg-sageLight/30 cursor-pointer transition-all">
+                <input type="checkbox" class="prep-checkbox mt-1 w-5 h-5 accent-sage rounded cursor-pointer" />
+                <div>
+                  <div class="font-bold text-cocoa">⏰ 日常陪伴與散步時間</div>
+                  <div class="text-xs sm:text-sm text-cocoaLight mt-0.5">每天能撥出時間陪伴互動、清潔環境（狗狗需固定外出散步與如廁）。</div>
+                </div>
+              </label>
+
+              <label class="prep-item flex items-start gap-3.5 p-4 rounded-2xl border-2 border-creamDark bg-cream/50 hover:border-sage/50 hover:bg-sageLight/30 cursor-pointer transition-all">
+                <input type="checkbox" class="prep-checkbox mt-1 w-5 h-5 accent-sage rounded cursor-pointer" />
+                <div>
+                  <div class="font-bold text-cocoa">🥣 基礎生活用品備齊</div>
+                  <div class="text-xs sm:text-sm text-cocoaLight mt-0.5">已準備好食碗、水碗、外出提籠、牽繩（狗）或貓砂盆（貓）等必需品。</div>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 志工招募視圖 (volunteer) ==================== -->
+    <section id="view-volunteer" class="route-view hidden py-10 sm:py-16 relative z-10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-12">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-coralLight text-coral font-bold text-sm mb-4">
+            <span class="animate-heart-pulse">💗</span>
+            <span>加入暖爪志工小隊</span>
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-black text-cocoa mb-5 leading-tight">
+            你的一點點時間，<br />是牠們一整天的<span class="text-warmOrange">快樂來源</span>
+          </h1>
+          <p class="text-cocoaLight text-base sm:text-lg leading-relaxed">
+            就算目前無法認養，也能透過擔任志工一起守護這 30 位小天使！無論你是攝影達人、散步愛好者，或是細心的清潔小幫手，我們都張開雙手歡迎你。
+          </p>
+        </div>
+
+        <!-- 志工崗位卡片 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-14">
+          <div class="tilt-card bg-white rounded-3xl p-6 shadow-md border border-orange-100 flex flex-col">
+            <div class="w-14 h-14 rounded-2xl bg-orange-100 text-3xl flex items-center justify-center mb-4">🦮</div>
+            <h3 class="text-xl font-black text-cocoa mb-2">日常散步陪伴組</h3>
+            <p class="text-sm text-cocoaLight leading-relaxed flex-1">
+              陪伴狗狗到公園散步放電、建立親人信任感，陪貓咪玩逗貓棒社會化。
+            </p>
+            <div class="mt-4 pt-3 border-t border-orange-50 text-xs font-bold text-warmOrange">每週一次・每次 2 小時</div>
+          </div>
+
+          <div class="tilt-card bg-white rounded-3xl p-6 shadow-md border border-rose-100 flex flex-col">
+            <div class="w-14 h-14 rounded-2xl bg-coralLight text-3xl flex items-center justify-center mb-4">📸</div>
+            <h3 class="text-xl font-black text-cocoa mb-2">社群攝影宣傳組</h3>
+            <p class="text-sm text-cocoaLight leading-relaxed flex-1">
+              用鏡頭捕捉毛小孩最可愛的瞬間，協助撰寫溫馨送養文與經營社群。
+            </p>
+            <div class="mt-4 pt-3 border-t border-rose-50 text-xs font-bold text-coral">彈性排班・可遠端修圖</div>
+          </div>
+
+          <div class="tilt-card bg-white rounded-3xl p-6 shadow-md border border-emerald-100 flex flex-col">
+            <div class="w-14 h-14 rounded-2xl bg-sageLight text-3xl flex items-center justify-center mb-4">🧼</div>
+            <h3 class="text-xl font-black text-cocoa mb-2">環境清潔照顧組</h3>
+            <p class="text-sm text-cocoaLight leading-relaxed flex-1">
+              協助整理犬舍與貓房、補充乾淨飲水與飼料、清洗毛毯，維持舒適空間。
+            </p>
+            <div class="mt-4 pt-3 border-t border-emerald-50 text-xs font-bold text-sage">早晚兩班・歡迎結伴</div>
+          </div>
+
+          <div class="tilt-card bg-white rounded-3xl p-6 shadow-md border border-amber-100 flex flex-col">
+            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-3xl flex items-center justify-center mb-4">🚗</div>
+            <h3 class="text-xl font-black text-cocoa mb-2">醫療接送協助組</h3>
+            <p class="text-sm text-cocoaLight leading-relaxed flex-1">
+              協助將毛小孩安全接送至合作獸醫院進行健檢、施打疫苗或結紮回診。
+            </p>
+            <div class="mt-4 pt-3 border-t border-amber-50 text-xs font-bold text-amber-600">需自備汽機車・油資補助</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div class="lg:col-span-5 space-y-6">
+            <div class="bg-white rounded-3xl p-6 shadow-md border border-orange-100">
+              <h3 class="text-xl font-black text-cocoa mb-4 flex items-center gap-2">
+                <span>🌟</span> 報名條件與志工福利
+              </h3>
+              <ul class="space-y-3 text-sm text-cocoaLight">
+                <li class="flex items-start gap-2.5"><span class="text-sage font-bold">✓</span> 年滿 18 歲（15-17 歲需家長同意書），熱愛動物且具責任感。</li>
+                <li class="flex items-start gap-2.5"><span class="text-sage font-bold">✓</span> 中心提供完整的新手行前訓練與安全防護指導。</li>
+                <li class="flex items-start gap-2.5"><span class="text-sage font-bold">✓</span> 享有暖爪之家專屬志工圍裙、免費寵物行為講座名額。</li>
+                <li class="flex items-start gap-2.5"><span class="text-sage font-bold">✓</span> 可開立服務學習時數證明（適合學生與企業團體）。</li>
+              </ul>
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+              <button type="button" data-nav="home" class="cursor-pointer px-5 py-2.5 rounded-full bg-white border-2 border-orange-200 text-cocoa font-bold text-sm hover:bg-orange-50 transition-colors active:scale-95">
+                ← 返回首頁
+              </button>
+              <button type="button" data-nav="process" class="cursor-pointer px-5 py-2.5 rounded-full bg-sageLight text-sage font-bold text-sm hover:bg-sage hover:text-white transition-colors active:scale-95">
+                前往認養流程 →
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-orange-100">
+            <h3 class="text-2xl font-black text-cocoa mb-2">立即填寫志工報名表</h3>
+            <p class="text-sm text-cocoaLight mb-6">留下您的聯絡方式，我們的志工組長將在 3 個工作天內與您聯繫！</p>
+
+            <form id="volunteer-form" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-bold text-cocoa mb-1">姓名 / 暱稱 *</label>
+                  <input type="text" required placeholder="例如：林小暖" class="w-full px-4 py-2.5 rounded-xl bg-cream border-2 border-orange-100 focus:outline-none focus:border-warmOrange transition-colors" />
+                </div>
+                <div>
+                  <label class="block text-sm font-bold text-cocoa mb-1">聯絡電話 *</label>
+                  <input type="tel" required placeholder="例如：0912-345-678" class="w-full px-4 py-2.5 rounded-xl bg-cream border-2 border-orange-100 focus:outline-none focus:border-warmOrange transition-colors" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-sm font-bold text-cocoa mb-1">電子信箱 *</label>
+                <input type="email" required placeholder="example@warmpaws.tw" class="w-full px-4 py-2.5 rounded-xl bg-cream border-2 border-orange-100 focus:outline-none focus:border-warmOrange transition-colors" />
+              </div>
+              <div>
+                <label class="block text-sm font-bold text-cocoa mb-1">想參與的志工組別 *</label>
+                <select required class="w-full px-4 py-2.5 rounded-xl bg-cream border-2 border-orange-100 focus:outline-none focus:border-warmOrange transition-colors">
+                  <option value="">請選擇一個組別</option>
+                  <option>日常散步陪伴組</option>
+                  <option>社群攝影宣傳組</option>
+                  <option>環境清潔照顧組</option>
+                  <option>醫療接送協助組</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-bold text-cocoa mb-1">想說的話（選填）</label>
+                <textarea rows="3" placeholder="簡單分享您與毛小孩的互動經驗，或方便服務的時段..." class="w-full px-4 py-2.5 rounded-xl bg-cream border-2 border-orange-100 focus:outline-none focus:border-warmOrange transition-colors"></textarea>
+              </div>
+              <button type="submit" class="cursor-pointer w-full py-3.5 rounded-2xl bg-gradient-to-r from-warmOrange to-coral text-white font-bold text-base shadow-lg shadow-orange-200 hover:shadow-xl hover:-translate-y-0.5 active:scale-95 transition-all">
+                送出志工報名 💌
+              </button>
+            </form>
+
+            <div id="volunteer-success" class="hidden text-center py-8 px-4">
+              <div class="text-5xl mb-3 animate-bounce">🎉🧡</div>
+              <h4 class="text-2xl font-black text-cocoa mb-2">感謝您的愛心報名！</h4>
+              <p class="text-cocoaLight text-sm mb-5">我們已收到您的志工申請，將於 3 個工作天內透過電話或 Email 與您聯繫。</p>
+              <button type="button" data-action="reset-volunteer" class="cursor-pointer px-5 py-2 rounded-full bg-creamDark text-cocoa font-bold text-sm hover:bg-orange-200 transition-colors active:scale-95">
+                再填寫一份
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 認養流程視圖 (process) ==================== -->
+    <section id="view-process" class="route-view hidden py-10 sm:py-16 relative z-10">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-14">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sageLight text-sage font-bold text-sm mb-4">
+            <span>📋</span>
+            <span>透明、安心、有溫度</span>
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-black text-cocoa mb-4">
+            簡單 5 步驟，<span class="text-warmOrange">迎接新家人</span>
+          </h1>
+          <p class="text-cocoaLight text-base sm:text-lg">
+            為了讓每一位毛小孩都能找到真正合適的歸宿，我們設計了清楚又溫柔的認養流程。
+          </p>
+        </div>
+
+        <!-- 步驟時間軸 -->
+        <div class="relative space-y-6 before:content-[''] before:hidden sm:before:block before:absolute before:left-8 before:top-6 before:bottom-6 before:w-1 before:bg-gradient-to-b before:from-warmOrange before:via-coral before:to-sage before:rounded-full mb-16">
+          <div class="relative flex flex-col sm:flex-row gap-4 sm:gap-7 items-start">
+            <div class="w-16 h-16 shrink-0 rounded-2xl bg-warmOrange text-white font-display font-bold text-2xl flex items-center justify-center shadow-lg shadow-orange-200 z-10">01</div>
+            <div class="flex-1 bg-white rounded-3xl p-6 shadow-md border border-orange-100 hover:-translate-y-1 transition-transform">
+              <h3 class="text-xl font-black text-cocoa mb-1">瀏覽毛小孩與線上初步詢問</h3>
+              <p class="text-sm text-cocoaLight leading-relaxed">在首頁瀏覽 15 隻汪汪與 15 隻喵喵的介紹，點擊「我想認養」查看聯絡資訊卡，並透過電話或信箱告訴我們您想認識的寶貝。</p>
+            </div>
+          </div>
+
+          <div class="relative flex flex-col sm:flex-row gap-4 sm:gap-7 items-start">
+            <div class="w-16 h-16 shrink-0 rounded-2xl bg-orange-400 text-white font-display font-bold text-2xl flex items-center justify-center shadow-lg shadow-orange-200 z-10">02</div>
+            <div class="flex-1 bg-white rounded-3xl p-6 shadow-md border border-orange-100 hover:-translate-y-1 transition-transform">
+              <h3 class="text-xl font-black text-cocoa mb-1">預約到中心互動見面</h3>
+              <p class="text-sm text-cocoaLight leading-relaxed">預約時間來到台中西屯的暖爪之家，與心儀的毛小孩面對面相處，觀察彼此的個性是否契合。</p>
+            </div>
+          </div>
+
+          <div class="relative flex flex-col sm:flex-row gap-4 sm:gap-7 items-start">
+            <div class="w-16 h-16 shrink-0 rounded-2xl bg-coral text-white font-display font-bold text-2xl flex items-center justify-center shadow-lg shadow-rose-200 z-10">03</div>
+            <div class="flex-1 bg-white rounded-3xl p-6 shadow-md border border-rose-100 hover:-translate-y-1 transition-transform">
+              <h3 class="text-xl font-black text-cocoa mb-1">居家環境評估與面談</h3>
+              <p class="text-sm text-cocoaLight leading-relaxed">與志工進行輕鬆的聊天面談，確認陽台防護網、家人共識與日常照顧規劃，確保毛小孩未來的生活安全無虞。</p>
+            </div>
+          </div>
+
+          <div class="relative flex flex-col sm:flex-row gap-4 sm:gap-7 items-start">
+            <div class="w-16 h-16 shrink-0 rounded-2xl bg-rose-400 text-white font-display font-bold text-2xl flex items-center justify-center shadow-lg shadow-rose-200 z-10">04</div>
+            <div class="flex-1 bg-white rounded-3xl p-6 shadow-md border border-rose-100 hover:-translate-y-1 transition-transform">
+              <h3 class="text-xl font-black text-cocoa mb-1">填寫認養切結書與晶片轉移</h3>
+              <p class="text-sm text-cocoaLight leading-relaxed">雙方確認無誤後簽署認養同意書，攜帶身分證辦理晶片登記轉移與施打必要疫苗。</p>
+            </div>
+          </div>
+
+          <div class="relative flex flex-col sm:flex-row gap-4 sm:gap-7 items-start">
+            <div class="w-16 h-16 shrink-0 rounded-2xl bg-sage text-white font-display font-bold text-2xl flex items-center justify-center shadow-lg shadow-emerald-200 z-10">05</div>
+            <div class="flex-1 bg-white rounded-3xl p-6 shadow-md border border-emerald-100 hover:-translate-y-1 transition-transform">
+              <h3 class="text-xl font-black text-cocoa mb-1">迎接新家人回家！</h3>
+              <p class="text-sm text-cocoaLight leading-relaxed">帶著準備好的提籠或牽繩，牽起寶貝的小手一起回家！暖爪之家也會提供後續飼養諮詢與定期關懷。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 常見問題 FAQ 手風琴 -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-orange-100 mb-10">
+          <h2 class="text-2xl font-black text-cocoa mb-6 flex items-center gap-2">
+            <span>💬</span> 常見問題 FAQ
+          </h2>
+          <div class="space-y-3" id="faq-list">
+            <div class="faq-item border border-orange-100 rounded-2xl overflow-hidden">
+              <button type="button" data-action="faq-toggle" class="cursor-pointer w-full px-5 py-4 text-left font-bold text-cocoa flex items-center justify-between bg-cream/60 hover:bg-orange-50 transition-colors">
+                <span>Q1. 認養需要支付費用嗎？</span>
+                <svg class="faq-icon w-5 h-5 text-warmOrange transition-transform duration-300 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="faq-content">
+                <div class="faq-inner px-5 pb-4 pt-2 text-sm text-cocoaLight leading-relaxed bg-white">
+                  認養本身<strong>完全免費</strong>。但依動物保護法規定，認養人需配合辦理晶片登記轉移與狂犬病疫苗注射（部分醫院酌收行政規費約 300-500 元）。
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item border border-orange-100 rounded-2xl overflow-hidden">
+              <button type="button" data-action="faq-toggle" class="cursor-pointer w-full px-5 py-4 text-left font-bold text-cocoa flex items-center justify-between bg-cream/60 hover:bg-orange-50 transition-colors">
+                <span>Q2. 學生或租屋族可以認養嗎？</span>
+                <svg class="faq-icon w-5 h-5 text-warmOrange transition-transform duration-300 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="faq-content">
+                <div class="faq-inner px-5 pb-4 pt-2 text-sm text-cocoaLight leading-relaxed bg-white">
+                  可以的！只要年滿 18 歲、取得房東書面同意飼養寵物，且擁有穩定的照顧時間與基本醫療預算，我們都非常歡迎您預約互動。
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item border border-orange-100 rounded-2xl overflow-hidden">
+              <button type="button" data-action="faq-toggle" class="cursor-pointer w-full px-5 py-4 text-left font-bold text-cocoa flex items-center justify-between bg-cream/60 hover:bg-orange-50 transition-colors">
+                <span>Q3. 第一次見面就能直接帶毛小孩回家嗎？</span>
+                <svg class="faq-icon w-5 h-5 text-warmOrange transition-transform duration-300 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="faq-content">
+                <div class="faq-inner px-5 pb-4 pt-2 text-sm text-cocoaLight leading-relaxed bg-white">
+                  為了確保您與毛小孩都做好充分準備，第一次見面主要以「互動與環境評估」為主，確認通過並準備好居家防護與用品後，即可安排下次接寶貝回家！
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center">
+          <button type="button" data-nav="home" class="cursor-pointer inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-gradient-to-r from-warmOrange to-coral text-white font-bold shadow-lg shadow-orange-200 hover:-translate-y-1 active:scale-95 transition-all">
+            <span>🐾</span> 返回首頁看看毛小孩
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 底部聯絡資訊 (Footer) ==================== -->
+  <footer class="bg-cocoa text-cream/90 pt-12 pb-8 mt-auto relative z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-cream/15">
+        <div>
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-warmOrange to-coral flex items-center justify-center">
+              <svg class="w-5 h-5 text-white" viewBox="0 0 64 64" fill="currentColor">
+                <circle cx="18" cy="22" r="5.5"/><circle cx="32" cy="14" r="5.5"/><circle cx="46" cy="22" r="5.5"/>
+                <path d="M32 28c-9 0-16.5 6.5-16.5 14 0 5.5 4.5 9.5 9.5 9.5 3 0 5-1.5 7-1.5s4 1.5 7 1.5c5 0 9.5-4 9.5-9.5 0-7.5-7.5-14-16.5-14z"/>
+              </svg>
+            </div>
+            <span class="font-display font-bold text-xl text-white">暖爪之家 WarmPaws</span>
+          </div>
+          <p class="text-sm text-cream/70 leading-relaxed">
+            致力於為每一隻等待中的毛小孩媒合溫暖家庭，推廣以領養代替購買、愛牠一輩子的生命教育理念。
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-white text-base mb-3">快速導覽</h4>
+          <ul class="space-y-2 text-sm">
+            <li><button type="button" data-nav="home" class="cursor-pointer text-cream/75 hover:text-softOrange transition-colors">🏠 首頁・待家毛小孩</button></li>
+            <li><button type="button" data-nav="volunteer" class="cursor-pointer text-cream/75 hover:text-softOrange transition-colors">🤝 志工招募</button></li>
+            <li><button type="button" data-nav="process" class="cursor-pointer text-cream/75 hover:text-softOrange transition-colors">📋 認養流程與 FAQ</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-white text-base mb-3">聯絡資訊</h4>
+          <ul class="space-y-2 text-sm text-cream/75">
+            <li>📍 地址：台中市西屯區台灣大道三段 123 號</li>
+            <li>📞 電話：04-2255-8899</li>
+            <li>📧 信箱：adopt@warmpaws.tw</li>
+            <li>🕒 服務時間：週二至週日 11:00 - 19:00（週一公休）</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 text-center text-xs text-cream/55">
+        © 2026 暖爪之家 WarmPaws 動物認養平台｜用愛守護每一隻毛小孩
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== 「我想認養」聯絡資訊卡 Modal (明確設定 z-50) ==================== -->
+  <div id="adopt-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div id="modal-backdrop" data-action="close-modal" class="absolute inset-0 bg-cocoa/55 backdrop-blur-sm"></div>
+
+    <div id="modal-panel" class="relative z-10 w-full max-w-md bg-white rounded-[2rem] shadow-2xl overflow-hidden border-2 border-orange-100">
+      <div class="bg-gradient-to-r from-warmOrange via-coral to-warmOrange p-5 text-white relative">
+        <button type="button" data-action="close-modal" class="cursor-pointer absolute top-4 right-4 w-8 h-8 rounded-full bg-white/25 hover:bg-white/40 flex items-center justify-center text-white font-bold transition-colors" aria-label="關閉視窗">
+          ✕
+        </button>
+        <div class="flex items-center gap-3.5 pr-8">
+          <img id="modal-pet-img" src="" alt="毛小孩縮圖" class="w-16 h-16 rounded-2xl object-cover border-2 border-white shadow-md shrink-0" />
+          <div>
+            <div class="text-xs font-medium text-white/90 mb-0.5">🧡 您目前正在詢問的是：</div>
+            <h3 id="modal-title" class="text-lg sm:text-xl font-black leading-snug"></h3>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <p class="text-sm text-cocoaLight">
+          歡迎透過以下方式與我們預約見面，告訴專員您想認識這隻寶貝喔！
+        </p>
+
+        <div class="space-y-3 bg-cream rounded-2xl p-4 border border-orange-100 text-sm">
+          <div class="flex items-start gap-3">
+            <span class="text-lg">📞</span>
+            <div>
+              <div class="text-xs text-cocoaLight font-medium">聯絡電話</div>
+              <div class="font-bold text-cocoa">04-2255-8899</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="text-lg">📧</span>
+            <div>
+              <div class="text-xs text-cocoaLight font-medium">電子信箱</div>
+              <div class="font-bold text-cocoa">adopt@warmpaws.tw</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="text-lg">📍</span>
+            <div>
+              <div class="text-xs text-cocoaLight font-medium">認養中心地址</div>
+              <div class="font-bold text-cocoa">台中市西屯區台灣大道三段 123 號</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="text-lg">🕒</span>
+            <div>
+              <div class="text-xs text-cocoaLight font-medium">開放預約時間</div>
+              <div class="font-bold text-cocoa">週二至週日 11:00 - 19:00（週一公休）</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="copy-toast" class="hidden text-center text-xs font-bold text-sage bg-sageLight py-2 rounded-xl">
+          ✓ 已複製聯絡資訊，歡迎隨時聯絡我們！
+        </div>
+
+        <div class="flex gap-3 pt-1">
+          <button type="button" data-action="copy-contact" class="cursor-pointer flex-1 py-3 rounded-2xl bg-sageLight text-sage font-bold text-sm hover:bg-sage hover:text-white transition-colors active:scale-95">
+            📋 複製聯絡資訊
+          </button>
+          <button type="button" data-action="close-modal" class="cursor-pointer px-6 py-3 rounded-2xl bg-creamDark text-cocoa font-bold text-sm hover:bg-orange-200 transition-colors active:scale-95">
+            我知道了
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 零報錯 JavaScript ==================== -->
+  <script>
+    (function () {
+      var CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ-r6ne92BLN35GvBVTv9_NU5azOcoy9qlnG6JZ-RxjXxD5gJp_wuhn8TSrA_th_hiFUg11ZVNMqW0n/pub?gid=0&single=true&output=csv';
+
+      var FALLBACK_NAMES = [
+        '奶茶', '豆漿', '可樂', '布丁', '麻糬', '湯圓', '地瓜', '花生', '黑糖', '芋頭',
+        '波霸', '蛋塔', '吐司', '貝果', '鬆餅', '橘子', '柚子', '棉花', '雪球', '芝麻',
+        '牛奶', '焦糖', '栗子', '餅乾', '奶油', '果凍', '拿鐵', '摩卡', '泡芙', '小米'
+      ];
+
+      var DOG_TEMPLATES = [
+        { breed: '米克斯（黃狗）', age: '2歲', gender: '男生', tag: '熱情撒嬌', desc: '笑起來像陽光一樣溫暖，最喜歡陪你到公園散步。', img: 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=600&q=80' },
+        { breed: '柯基犬', age: '1.5歲', gender: '女生', tag: '短腿可愛', desc: '圓滾滾的小屁股搖起來超療癒，聰明又愛吃零食。', img: 'https://images.unsplash.com/photo-1612536057832-2ff7ead58194?auto=format&fit=crop&w=600&q=80' },
+        { breed: '黃金獵犬', age: '3歲', gender: '男生', tag: '溫柔穩重', desc: '脾氣超好的大暖男，最喜歡把頭靠在你膝蓋上。', img: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=600&q=80' },
+        { breed: '柴犬', age: '2歲', gender: '男生', tag: '傲嬌忠心', desc: '很有自己的小個性，但散步時會乖乖跟在你身邊。', img: 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=600&q=80' },
+        { breed: '米克斯（黑狗）', age: '1歲', gender: '女生', tag: '聰明機靈', desc: '亮晶晶的大眼睛超有神，學握手只花了一天！', img: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=80' },
+        { breed: '貴賓犬', age: '4歲', gender: '女生', tag: '黏人精', desc: '捲捲毛超柔軟，最喜歡窩在沙發上跟你一起追劇。', img: 'https://images.unsplash.com/photo-1591769225440-811ad7d6eab3?auto=format&fit=crop&w=600&q=80' },
+        { breed: '米格魯', age: '2.5歲', gender: '男生', tag: '好奇寶寶', desc: '鼻子靈敏又活潑，每天都充滿探索世界的好心情。', img: 'https://images.unsplash.com/photo-1505628346881-b72b27e84530?auto=format&fit=crop&w=600&q=80' },
+        { breed: '法國鬥牛犬', age: '3歲', gender: '男生', tag: '安靜搞笑', desc: '不太會亂叫，睡覺時偶爾會發出可愛的小呼嚕聲。', img: 'https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=600&q=80' },
+        { breed: '博美犬', age: '1歲', gender: '女生', tag: '蓬鬆甜美', desc: '像一顆會走路的小棉花糖，見到人就開心地轉圈圈。', img: 'https://images.unsplash.com/photo-1583512603805-3cc6b41f3edb?auto=format&fit=crop&w=600&q=80' },
+        { breed: '邊境牧羊犬', age: '2歲', gender: '男生', tag: '活力充沛', desc: '非常喜歡玩接球遊戲，適合愛戶外運動的家庭。', img: 'https://images.unsplash.com/photo-1503256207526-0d5d80fa2f47?auto=format&fit=crop&w=600&q=80' },
+        { breed: '拉不拉多', age: '4歲', gender: '女生', tag: '親人友善', desc: '對小朋友跟其他狗狗都很溫柔，是個稱職的陪伴犬。', img: 'https://images.unsplash.com/photo-1579213838058-8a05d148421b?auto=format&fit=crop&w=600&q=80' },
+        { breed: '雪納瑞', age: '3.5歲', gender: '男生', tag: '穩重貼心', desc: '像個小紳士一樣乖巧，洗完澡吹乾後香噴噴超可愛。', img: 'https://images.unsplash.com/photo-1598133894008-61f7fdb8cc3a?auto=format&fit=crop&w=600&q=80' },
+        { breed: '馬爾濟斯', age: '2歲', gender: '女生', tag: '溫順愛抱', desc: '雪白的長毛讓人忍不住想摸，喜歡被抱在懷裡撒嬌。', img: 'https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=600&q=80' },
+        { breed: '米克斯（虎斑）', age: '1.5歲', gender: '男生', tag: '忠心守護', desc: '花紋超獨特又帥氣，只要你回家就會立刻衝來迎接。', img: 'https://images.unsplash.com/photo-1537151625747-768eb6cf92b2?auto=format&fit=crop&w=600&q=80' },
+        { breed: '臘腸犬', age: '3歲', gender: '女生', tag: '愛玩逗趣', desc: '長長的身體搭配水汪汪大眼，最喜歡鑽進毛毯裡睡覺。', img: 'https://images.unsplash.com/photo-1612195583950-b8fd34c87093?auto=format&fit=crop&w=600&q=80' }
+      ];
+
+      var CAT_TEMPLATES = [
+        { breed: '橘貓（米克斯）', age: '1歲', gender: '男生', tag: '貪吃親人', desc: '一聽到開罐頭的聲音就會秒速現身，是個愛撒嬌的大胃王。', img: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80' },
+        { breed: '三花貓', age: '2歲', gender: '女生', tag: '溫柔優雅', desc: '毛色像調色盤一樣漂亮，喜歡安靜待在窗邊曬太陽。', img: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=600&q=80' },
+        { breed: '虎斑貓（米克斯）', age: '1.5歲', gender: '男生', tag: '活潑愛玩', desc: '逗貓棒的忠實粉絲，每天都要來幾場飛躍特技秀！', img: 'https://images.unsplash.com/photo-1519052537078-e6302a4968d4?auto=format&fit=crop&w=600&q=80' },
+        { breed: '賓士貓', age: '2歲', gender: '男生', tag: '搞笑呆萌', desc: '穿著黑色小西裝，表情總是帶點無辜又可愛的喜感。', img: 'https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?auto=format&fit=crop&w=600&q=80' },
+        { breed: '布偶貓', age: '1歲', gender: '女生', tag: '仙氣甜美', desc: '擁有一雙湛藍大眼睛，個性軟萌又很喜歡讓人梳毛。', img: 'https://images.unsplash.com/photo-1533738363-b7f9aef128ce?auto=format&fit=crop&w=600&q=80' },
+        { breed: '英國短毛貓', age: '3歲', gender: '男生', tag: '淡定圓潤', desc: '圓滾滾的臉頰超好捏，是隻情緒非常穩定的居家貓。', img: 'https://images.unsplash.com/photo-1592194996308-7b43878e84a6?auto=format&fit=crop&w=600&q=80' },
+        { breed: '白貓（米克斯）', age: '1.5歲', gender: '女生', tag: '愛乾淨', desc: '像一團柔軟的雪球，每天都把自己理毛整理得香噴噴。', img: 'https://images.unsplash.com/photo-1548247416-ec66f4900b2e?auto=format&fit=crop&w=600&q=80' },
+        { breed: '黑貓（米克斯）', age: '2歲', gender: '男生', tag: '神秘貼心', desc: '黑亮亮的毛髮配上金黃色大眼，其實是個超級黏人精。', img: 'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=600&q=80' },
+        { breed: '美國短毛貓', age: '2.5歲', gender: '女生', tag: '聰明獨立', desc: '不會過度打擾你工作，但晚上一定會準時來討摸摸。', img: 'https://images.unsplash.com/photo-1526336024174-e58f5cdd8e13?auto=format&fit=crop&w=600&q=80' },
+        { breed: '玳瑁貓', age: '3歲', gender: '女生', tag: '超級黏人', desc: '個性比外表溫柔一百倍，一摸下巴就會大聲開引擎呼嚕。', img: 'https://images.unsplash.com/photo-1561948955-570b270e7c36?auto=format&fit=crop&w=600&q=80' },
+        { breed: '暹羅貓', age: '1.5歲', gender: '男生', tag: '愛聊天', desc: '喜歡用軟軟的聲音跟你對話，互動感滿分的小夥伴。', img: 'https://images.unsplash.com/photo-1555685812-4b943f1cb0eb?auto=format&fit=crop&w=600&q=80' },
+        { breed: '乳牛貓', age: '1歲', gender: '男生', tag: '精力旺盛', desc: '有著可愛的黑點鼻頭，每天在家裡跑酷帶來滿滿歡笑。', img: 'https://images.unsplash.com/photo-1495360010541-f48722b34f7d?auto=format&fit=crop&w=600&q=80' },
+        { breed: '俄羅斯藍貓', age: '2歲', gender: '女生', tag: '安靜優雅', desc: '銀灰色的短毛閃閃發亮，喜歡安靜地陪在你書桌旁邊。', img: 'https://images.unsplash.com/photo-1511044568932-338cba0ad803?auto=format&fit=crop&w=600&q=80' },
+        { breed: '摺耳貓', age: '3歲', gender: '女生', tag: '溫馴討喜', desc: '圓圓的臉龐超治癒，最喜歡翻肚皮給信任的人拍拍。', img: 'https://images.unsplash.com/photo-1574158622682-e40e69881006?auto=format&fit=crop&w=600&q=80' },
+        { breed: '金吉拉', age: '4歲', gender: '女生', tag: '貴族氣質', desc: '擁有華麗蓬鬆的長毛，個性溫和且喜歡安穩的居家環境。', img: 'https://images.unsplash.com/photo-1478098711619-5ab0b478d6e6?auto=format&fit=crop&w=600&q=80' }
+      ];
+
+      var allPets = [];
+      var currentFilter = 'all';
+      var currentSearch = '';
+      var activeModalPet = null;
+
+      // 1. 切換頁面（不依賴 window.location.hash）
+      function switchPage(page) {
+        var valid = ['home', 'volunteer', 'process'];
+        var target = valid.indexOf(page) !== -1 ? page : 'home';
+
+        var sections = document.querySelectorAll('.route-view');
+        for (var i = 0; i < sections.length; i++) {
+          sections[i].classList.add('hidden');
+          sections[i].classList.remove('page-view-enter');
+        }
+
+        var activeEl = document.getElementById('view-' + target);
+        if (activeEl) {
+          activeEl.classList.remove('hidden');
+          void activeEl.offsetWidth;
+          activeEl.classList.add('page-view-enter');
+        }
+
+        var navBtns = document.querySelectorAll('.nav-btn');
+        for (var j = 0; j < navBtns.length; j++) {
+          var btn = navBtns[j];
+          var isMatch = btn.getAttribute('data-nav') === target;
+          if (isMatch) {
+            btn.className = 'nav-btn px-4 py-2 rounded-full text-sm sm:text-base font-bold transition-all duration-300 flex items-center gap-1.5 cursor-pointer active:scale-95 bg-warmOrange text-white shadow-md shadow-orange-200';
+          } else {
+            btn.className = 'nav-btn px-4 py-2 rounded-full text-sm sm:text-base font-bold transition-all duration-300 flex items-center gap-1.5 cursor-pointer active:scale-95 text-cocoa hover:bg-creamDark hover:text-warmOrange';
+          }
+        }
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // 2. 更新篩選按鈕樣式
+      function updateFilterButtonsUI() {
+        var btns = document.querySelectorAll('.filter-btn');
+        for (var i = 0; i < btns.length; i++) {
+          var btn = btns[i];
+          var type = btn.getAttribute('data-filter');
+          if (type === currentFilter) {
+            btn.className = 'filter-btn cursor-pointer px-5 py-2.5 rounded-2xl font-bold text-sm sm:text-base transition-all duration-300 flex items-center gap-2 active:scale-95 bg-warmOrange text-white shadow-md shadow-orange-200';
+          } else {
+            btn.className = 'filter-btn cursor-pointer px-5 py-2.5 rounded-2xl font-bold text-sm sm:text-base transition-all duration-300 flex items-center gap-2 active:scale-95 bg-cream text-cocoa hover:bg-orange-100';
+          }
+        }
+      }
+
+      // 3. 建立 15 隻狗狗 + 15 隻貓咪資料
+      function buildPetsFromNames(names) {
+        var combined = names.slice();
+        var idx = 0;
+        while (combined.length < 30) {
+          combined.push(FALLBACK_NAMES[idx % FALLBACK_NAMES.length]);
+          idx++;
+        }
+
+        var list = [];
+        for (var d = 0; d < DOG_TEMPLATES.length; d++) {
+          var dt = DOG_TEMPLATES[d];
+          list.push({
+            id: 'dog-' + (d + 1),
+            type: 'dog',
+            typeLabel: '狗',
+            name: combined[d],
+            breed: dt.breed,
+            age: dt.age,
+            gender: dt.gender,
+            tag: dt.tag,
+            desc: dt.desc,
+            img: dt.img
+          });
+        }
+
+        for (var c = 0; c < CAT_TEMPLATES.length; c++) {
+          var ct = CAT_TEMPLATES[c];
+          list.push({
+            id: 'cat-' + (c + 1),
+            type: 'cat',
+            typeLabel: '貓',
+            name: combined[15 + c],
+            breed: ct.breed,
+            age: ct.age,
+            gender: ct.gender,
+            tag: ct.tag,
+            desc: ct.desc,
+            img: ct.img
+          });
+        }
+        return list;
+      }
+
+      // 4. 解析 CSV
+      function parseCSVNames(csvText) {
+        var lines = csvText.split(/\r?\n/).filter(function (l) { return l.trim() !== ''; });
+        if (lines.length < 2) return [];
+
+        function parseLine(line) {
+          var result = [];
+          var current = '';
+          var inQuotes = false;
+          for (var i = 0; i < line.length; i++) {
+            var ch = line[i];
+            if (ch === '"') {
+              inQuotes = !inQuotes;
+            } else if (ch === ',' && !inQuotes) {
+              result.push(current.trim());
+              current = '';
+            } else {
+              current += ch;
+            }
+          }
+          result.push(current.trim());
+          return result;
+        }
+
+        var headers = parseLine(lines[0]).map(function (h) {
+          return h.replace(/^\uFEFF/, '').replace(/^"|"$/g, '').trim();
+        });
+        var nameColIndex = -1;
+        for (var h = 0; h < headers.length; h++) {
+          if (headers[h].indexOf('名稱') !== -1 || headers[h].toLowerCase().indexOf('name') !== -1) {
+            nameColIndex = h;
+            break;
+          }
+        }
+        if (nameColIndex === -1) nameColIndex = 0;
+
+        var names = [];
+        for (var i = 1; i < lines.length; i++) {
+          var cols = parseLine(lines[i]);
+          var name = (cols[nameColIndex] || '').replace(/^"|"$/g, '').trim();
+          if (name) names.push(name);
+        }
+        return names;
+      }
+
+      // 5. 產生卡片 HTML
+      function createPetCardHTML(pet, index) {
+        var isDog = pet.type === 'dog';
+        var badgeBg = isDog ? 'bg-orange-100 text-warmOrange' : 'bg-coralLight text-coral';
+        var btnBg = isDog
+          ? 'from-warmOrange to-orange-400 hover:from-orange-600 hover:to-warmOrange shadow-orange-200'
+          : 'from-coral to-rose-400 hover:from-rose-500 hover:to-coral shadow-rose-200';
+        var delay = Math.min(index * 30, 240);
+
+        return (
+          '<article class="pet-card animate-card-in bg-white rounded-3xl overflow-hidden shadow-md border border-orange-100/80 flex flex-col" style="animation-delay:' + delay + 'ms; opacity:0;">' +
+            '<div class="relative h-56 sm:h-60 overflow-hidden bg-creamDark">' +
+              '<img src="' + pet.img + '" alt="' + pet.name + ' - ' + pet.breed + '" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110" onerror="this.src=\'https://placehold.co/500x400/' + (isDog ? 'FDBA74' : 'FFE4E6') + '/4A3B32?text=' + encodeURIComponent(pet.name) + '\'" />' +
+              '<span class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold shadow-sm backdrop-blur-sm bg-white/90 ' + (isDog ? 'text-warmOrange' : 'text-coral') + '">' + (isDog ? '🐶 汪汪' : '🐱 喵喵') + '</span>' +
+              '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-bold bg-cocoa/70 text-white backdrop-blur-sm">' + pet.gender + '・' + pet.age + '</span>' +
+            '</div>' +
+            '<div class="p-5 flex-1 flex flex-col">' +
+              '<div class="flex items-start justify-between gap-2 mb-1.5">' +
+                '<h3 class="text-xl font-black text-cocoa">' + pet.name + '</h3>' +
+                '<span class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold ' + badgeBg + '">#' + pet.tag + '</span>' +
+              '</div>' +
+              '<p class="text-xs font-bold text-sage mb-2.5">' + pet.breed + '</p>' +
+              '<p class="text-sm text-cocoaLight leading-relaxed flex-1 mb-5">' + pet.desc + '</p>' +
+              '<button type="button" data-adopt-id="' + pet.id + '" class="relative z-10 cursor-pointer w-full py-3 rounded-2xl bg-gradient-to-r ' + btnBg + ' text-white font-bold text-sm shadow-md hover:shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2">' +
+                '<span>🧡</span> 我想認養' +
+              '</button>' +
+            '</div>' +
+          '</article>'
+        );
+      }
+
+      // 6. 渲染清單
+      function renderPets() {
+        var keyword = currentSearch.trim().toLowerCase();
+        var filtered = allPets.filter(function (pet) {
+          var matchType = currentFilter === 'all' || pet.type === currentFilter;
+          var matchKeyword = !keyword ||
+            pet.name.toLowerCase().indexOf(keyword) !== -1 ||
+            pet.breed.toLowerCase().indexOf(keyword) !== -1 ||
+            pet.tag.toLowerCase().indexOf(keyword) !== -1;
+          return matchType && matchKeyword;
+        });
+
+        var dogs = filtered.filter(function (p) { return p.type === 'dog'; });
+        var cats = filtered.filter(function (p) { return p.type === 'cat'; });
+
+        var dogsSection = document.getElementById('dogs-section');
+        var catsSection = document.getElementById('cats-section');
+        var emptyState = document.getElementById('empty-state');
+
+        if (dogs.length > 0 && (currentFilter === 'all' || currentFilter === 'dog')) {
+          dogsSection.classList.remove('hidden');
+          document.getElementById('dogs-grid').innerHTML = dogs.map(createPetCardHTML).join('');
+          document.getElementById('dogs-showing-count').textContent = dogs.length + ' 隻';
+        } else {
+          dogsSection.classList.add('hidden');
+        }
+
+        if (cats.length > 0 && (currentFilter === 'all' || currentFilter === 'cat')) {
+          catsSection.classList.remove('hidden');
+          document.getElementById('cats-grid').innerHTML = cats.map(createPetCardHTML).join('');
+          document.getElementById('cats-showing-count').textContent = cats.length + ' 隻';
+        } else {
+          catsSection.classList.add('hidden');
+        }
+
+        if (filtered.length === 0) {
+          emptyState.classList.remove('hidden');
+        } else {
+          emptyState.classList.add('hidden');
+        }
+      }
+
+      // 7. 背景同步 CSV（不阻塞畫面渲染）
+      function syncCSVInBackground() {
+        var badge = document.getElementById('data-source-badge');
+        if (typeof fetch !== 'function') return;
+
+        fetch(CSV_URL)
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.text();
+          })
+          .then(function (csvText) {
+            var parsedNames = parseCSVNames(csvText);
+            if (parsedNames.length > 0) {
+              allPets = buildPetsFromNames(parsedNames);
+              renderPets();
+              badge.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sageLight border border-emerald-200 text-xs sm:text-sm font-bold text-sage shadow-sm';
+              badge.innerHTML = '<span>✅</span><span>已成功同步 Google Sheets CSV 毛小孩名稱（共 30 隻）</span>';
+            }
+          })
+          .catch(function () {
+            badge.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-xs sm:text-sm font-medium text-warmOrange shadow-sm';
+            badge.innerHTML = '<span>💡</span><span>已載入 30 隻毛小孩（內建名字清單）</span>';
+          });
+      }
+
+      // 8. 開啟 / 關閉 Modal
+      function openAdoptModal(petId) {
+        var pet = null;
+        for (var i = 0; i < allPets.length; i++) {
+          if (allPets[i].id === petId) {
+            pet = allPets[i];
+            break;
+          }
+        }
+        if (!pet) return;
+        activeModalPet = pet;
+
+        document.getElementById('modal-pet-img').src = pet.img;
+        document.getElementById('modal-title').textContent = pet.name + '（' + pet.breed + ' / ' + pet.typeLabel + '）';
+        document.getElementById('copy-toast').classList.add('hidden');
+
+        var modal = document.getElementById('adopt-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.getElementById('modal-backdrop').classList.add('modal-backdrop-show');
+        document.getElementById('modal-panel').classList.add('modal-content-show');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeAdoptModal() {
+        var modal = document.getElementById('adopt-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.style.overflow = '';
+      }
+
+      function copyContactInfo() {
+        var petInfo = activeModalPet
+          ? '詢問對象：' + activeModalPet.name + '（' + activeModalPet.breed + ' / ' + activeModalPet.typeLabel + '）\n'
+          : '';
+        var text = petInfo + '暖爪之家 WarmPaws\n電話：04-2255-8899\n信箱：adopt@warmpaws.tw\n地址：台中市西屯區台灣大道三段 123 號\n時間：週二至週日 11:00 - 19:00（週一公休）';
+
+        var textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          var toast = document.getElementById('copy-toast');
+          toast.classList.remove('hidden');
+          setTimeout(function () { toast.classList.add('hidden'); }, 2600);
+        } catch (err) {}
+        document.body.removeChild(textarea);
+      }
+
+      // 9. 更新認養前準備進度
+      function updatePrepProgress() {
+        var checkboxes = document.querySelectorAll('.prep-checkbox');
+        var total = checkboxes.length;
+        var checked = 0;
+        for (var i = 0; i < total; i++) {
+          if (checkboxes[i].checked) checked++;
+        }
+        var percent = Math.round((checked / total) * 100);
+        document.getElementById('prep-progress-bar').style.width = percent + '%';
+        document.getElementById('prep-progress-text').textContent = percent + '%';
+        document.getElementById('prep-count-text').textContent = '(已完成 ' + checked + ' / ' + total + ' 項)';
+
+        var feedback = document.getElementById('prep-feedback-msg');
+        if (percent === 0) {
+          feedback.textContent = '👇 試著勾選以下項目，看看您對迎接毛小孩的準備程度！';
+        } else if (percent < 50) {
+          feedback.textContent = '🌱 很棒的開始！還有幾個小地方可以先提前規劃喔。';
+        } else if (percent < 100) {
+          feedback.textContent = '✨ 已經準備得差不多囉！很快就能安心迎接毛小孩回家。';
+        } else {
+          feedback.textContent = '🎉 滿分準備！您已經是超級棒的毛小孩準爸媽了，快來預約互動吧！';
+        }
+      }
+
+      // 10. 統一事件委派：處理所有點擊互動，保證 100% 有效
+      document.addEventListener('click', function (e) {
+        var navEl = e.target.closest('[data-nav]');
+        if (navEl) {
+          e.preventDefault();
+          switchPage(navEl.getAttribute('data-nav'));
+          return;
+        }
+
+        var filterEl = e.target.closest('[data-filter]');
+        if (filterEl) {
+          e.preventDefault();
+          currentFilter = filterEl.getAttribute('data-filter');
+          updateFilterButtonsUI();
+          renderPets();
+          return;
+        }
+
+        var adoptEl = e.target.closest('[data-adopt-id]');
+        if (adoptEl) {
+          e.preventDefault();
+          openAdoptModal(adoptEl.getAttribute('data-adopt-id'));
+          return;
+        }
+
+        var actionEl = e.target.closest('[data-action]');
+        if (!actionEl) return;
+        var action = actionEl.getAttribute('data-action');
+
+        if (action === 'scroll-pets') {
+          var section = document.getElementById('pets-section');
+          if (section) section.scrollIntoView({ behavior: 'smooth' });
+        } else if (action === 'close-modal') {
+          closeAdoptModal();
+        } else if (action === 'copy-contact') {
+          copyContactInfo();
+        } else if (action === 'clear-search') {
+          currentSearch = '';
+          var input = document.getElementById('search-input');
+          input.value = '';
+          document.getElementById('clear-search-btn').classList.add('hidden');
+          input.focus();
+          renderPets();
+        } else if (action === 'reset-filters') {
+          currentFilter = 'all';
+          currentSearch = '';
+          document.getElementById('search-input').value = '';
+          document.getElementById('clear-search-btn').classList.add('hidden');
+          updateFilterButtonsUI();
+          renderPets();
+        } else if (action === 'reset-volunteer') {
+          var form = document.getElementById('volunteer-form');
+          form.reset();
+          form.classList.remove('hidden');
+          document.getElementById('volunteer-success').classList.add('hidden');
+        } else if (action === 'faq-toggle') {
+          var item = actionEl.closest('.faq-item');
+          var wasOpen = item.classList.contains('open');
+          var allItems = document.querySelectorAll('.faq-item');
+          for (var i = 0; i < allItems.length; i++) {
+            allItems[i].classList.remove('open');
+          }
+          if (!wasOpen) item.classList.add('open');
+        }
+      });
+
+      // 搜尋輸入即時篩選
+      var searchInput = document.getElementById('search-input');
+      searchInput.addEventListener('input', function (e) {
+        currentSearch = e.target.value;
+        document.getElementById('clear-search-btn').classList.toggle('hidden', currentSearch.length === 0);
+        renderPets();
+      });
+
+      // 認養前準備勾選
+      document.addEventListener('change', function (e) {
+        if (e.target.classList && e.target.classList.contains('prep-checkbox')) {
+          var label = e.target.closest('.prep-item');
+          if (e.target.checked) {
+            label.classList.add('border-sage', 'bg-sageLight/50');
+            label.classList.remove('border-creamDark', 'bg-cream/50');
+          } else {
+            label.classList.remove('border-sage', 'bg-sageLight/50');
+            label.classList.add('border-creamDark', 'bg-cream/50');
+          }
+          updatePrepProgress();
+        }
+      });
+
+      // 志工表單送出
+      document.getElementById('volunteer-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        e.target.classList.add('hidden');
+        document.getElementById('volunteer-success').classList.remove('hidden');
+      });
+
+      // ESC 關閉 Modal
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeAdoptModal();
+      });
+
+      // 捲動進度條
+      window.addEventListener('scroll', function () {
+        var scrollTop = window.scrollY;
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        document.getElementById('scroll-progress').style.width = progress + '%';
+      });
+
+      // 立即初始化畫面，完全不等待 CSV
+      allPets = buildPetsFromNames(FALLBACK_NAMES);
+      switchPage('home');
+      updateFilterButtonsUI();
+      renderPets();
+      syncCSVInBackground();
+    })();
+  </script>
+</body>
+</html>
